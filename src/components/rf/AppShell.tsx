@@ -20,6 +20,28 @@ const NAV = [
   { to: "/", label: "Főoldal", icon: Home, admin: false },
   { to: "/uj", label: "Új termék", icon: Plus, admin: false },
   { to: "/termekek", label: "Termékek", icon: Package, admin: false },
+  {
+    to: "/dokumentumok/specifikaciok",
+    label: "Specifikációk",
+    icon: FileText,
+    admin: false,
+    sub: true,
+  },
+  {
+    to: "/dokumentumok/szovegtervek",
+    label: "Szövegtervek",
+    icon: FileText,
+    admin: false,
+    sub: true,
+  },
+  {
+    to: "/dokumentumok/gyartmanylapok",
+    label: "Gyártmánylapok",
+    icon: FileText,
+    admin: false,
+    sub: true,
+  },
+  { to: "/dokumentumok/egyeb", label: "Egyéb", icon: FileText, admin: false, sub: true },
   { to: "/ellenorzes", label: "Ellenőrzés", icon: ClipboardCheck, admin: false },
   { to: "/szotar", label: "Alapanyag szótár", icon: BookOpen, admin: true },
   { to: "/szabalyok", label: "Szabályok", icon: SlidersHorizontal, admin: true },
@@ -53,12 +75,15 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
           to={n.to}
           onClick={onNavigate}
           activeOptions={{ exact: n.to === "/" }}
-          className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent"
+          className={cn(
+            "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent",
+            "sub" in n && "py-1.5 pl-9 text-[13px]",
+          )}
           activeProps={{
             className: "bg-sidebar-accent !text-sidebar-accent-foreground font-semibold",
           }}
         >
-          <n.icon className="size-[18px]" />
+          <n.icon className={"sub" in n ? "size-4" : "size-[18px]"} />
           {n.label}
         </Link>
       ))}

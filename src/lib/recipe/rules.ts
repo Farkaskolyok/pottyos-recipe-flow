@@ -34,9 +34,9 @@ export const DEFAULT_RULES: RuleDef[] = [
   {
     id: "r-macro",
     name: "Zsír / szénhidrát / cukor / fehérje / rost kerekítés",
-    version: "v2",
+    version: "v3",
     category: "Kerekítés",
-    description: "≥10 g: egész; 0,5–10 g: 1 tizedes; <0,5 g: „<0,5 g”.",
+    description: "10 g alatt 1 tizedes; 10 g-tól egész szám.",
     input: "Zsír, szénhidrát, cukrok, fehérje, rost",
     condition: "érték tartománya szerint",
     transformation: "tartományos kerekítés",
@@ -48,9 +48,9 @@ export const DEFAULT_RULES: RuleDef[] = [
   {
     id: "r-sat",
     name: "Telített zsírsav kerekítés",
-    version: "v1",
+    version: "v2",
     category: "Kerekítés",
-    description: "≥10 g: egész; 0,1–10 g: 1 tizedes; <0,1 g: „<0,1 g”.",
+    description: "10 g alatt 1 tizedes; 10 g-tól egész szám.",
     input: "Telített zsírsavak",
     condition: "érték tartománya szerint",
     transformation: "tartományos kerekítés",
@@ -62,9 +62,9 @@ export const DEFAULT_RULES: RuleDef[] = [
   {
     id: "r-salt",
     name: "Só kerekítés",
-    version: "v1",
+    version: "v2",
     category: "Kerekítés",
-    description: "≥1 g: 1 tizedes; 0,0125–1 g: 2 tizedes; alatta „<0,01 g”.",
+    description: "Mindig 2 tizedesjegy.",
     input: "Só",
     condition: "érték tartománya szerint",
     transformation: "tartományos kerekítés",
@@ -174,17 +174,15 @@ export function roundNutrient(key: NutrientKey, v: number): Rounded {
     case "energyKcal":
       return { display: `${huNumber(Math.round(v), 0)} kcal`, ruleId: "r-energy" };
     case "saturates":
-      if (v >= 10) return { display: g(huNumber(Math.round(v), 0)), ruleId: "r-sat" };
-      if (v >= 0.1) return { display: g(huNumber(v, 1)), ruleId: "r-sat" };
-      return { display: "<0,1 g", ruleId: "r-sat" };
+      if (Math.round(v * 10) / 10 >= 10)
+        return { display: g(huNumber(Math.round(v), 0)), ruleId: "r-sat" };
+      return { display: g(huNumber(v, 1)), ruleId: "r-sat" };
     case "salt":
-      if (v >= 1) return { display: g(huNumber(v, 1)), ruleId: "r-salt" };
-      if (v >= 0.0125) return { display: g(huNumber(v, 2)), ruleId: "r-salt" };
-      return { display: "<0,01 g", ruleId: "r-salt" };
+      return { display: g(huNumber(v, 2)), ruleId: "r-salt" };
     default:
-      if (v >= 10) return { display: g(huNumber(Math.round(v), 0)), ruleId: "r-macro" };
-      if (v >= 0.5) return { display: g(huNumber(v, 1)), ruleId: "r-macro" };
-      return { display: "<0,5 g", ruleId: "r-macro" };
+      if (Math.round(v * 10) / 10 >= 10)
+        return { display: g(huNumber(Math.round(v), 0)), ruleId: "r-macro" };
+      return { display: g(huNumber(v, 1)), ruleId: "r-macro" };
   }
 }
 

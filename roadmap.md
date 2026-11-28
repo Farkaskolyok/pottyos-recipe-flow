@@ -45,12 +45,12 @@
 
 - [ ] Termékcsoportok a főoldalon (Szendvicskrém, Rudi → PLB/PTR, Krémtúró) + új csoport létrehozása
 - [ ] Javítandó adatra kattintva ugrás a hibához (mindenhol)
-- [ ] Adalékanyagok és alapanyagok külön csoportban
-- [ ] Szövegterv: tápértékjelölő ovál (adag + 100 g, RI% = kJ/8400 vagy kcal/2000)
+- [x] Adalékanyagok és alapanyagok külön csoportban
+- [x] Szövegterv: tápértékjelölő ovál (adag + 100 g, RI% = kJ/8400 vagy kcal/2000)
 - [ ] Szövegterv: EU azonosító jel
 - [ ] Több kiszerelés: specifikáció egyben, szövegterv kiszerelésenként
 - [ ] Értesítés a jóváhagyónak (helyi, felhő nélkül — módja kérdéses)
-- [ ] Bal menü Termékek alatt: Specifikációk / Szövegtervek / Gyártmánylapok / Egyéb
+- [x] Bal menü Termékek alatt: Specifikációk / Szövegtervek / Gyártmánylapok / Egyéb
 - [ ] Angol specifikációk fordítása
-- [ ] Szövegterv kerekítés: <10 → 1 tizedes, ≥10 → egész, só 2 tizedes
+- [x] Szövegterv kerekítés: <10 → 1 tizedes, ≥10 → egész, só 2 tizedes
 - [ ] Cukormentes termékek külön tápérték-számolója (Excel minta kell)

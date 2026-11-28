@@ -36,9 +36,12 @@ describe("rounding", () => {
     expect(roundNutrient("energyKj", 1523.6).display).toBe("1524 kJ");
     expect(roundNutrient("fat", 12.6).display).toBe("13 g");
     expect(roundNutrient("fat", 3.44).display).toBe("3,4 g");
-    expect(roundNutrient("fat", 0.3).display).toBe("<0,5 g");
-    expect(roundNutrient("saturates", 0.05).display).toBe("<0,1 g");
-    expect(roundNutrient("salt", 0.005).display).toBe("<0,01 g");
+    expect(roundNutrient("fat", 0.3).display).toBe("0,3 g");
+    expect(roundNutrient("fat", 9.96).display).toBe("10 g");
+    expect(roundNutrient("sugars", 10.4).display).toBe("10 g");
+    expect(roundNutrient("saturates", 0.05).display).toBe("0,1 g");
+    expect(roundNutrient("salt", 0.237).display).toBe("0,24 g");
+    expect(roundNutrient("salt", 1.234).display).toBe("1,23 g");
   });
 });
 

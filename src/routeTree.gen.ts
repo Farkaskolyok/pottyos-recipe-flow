@@ -16,6 +16,10 @@ import { Route as SablonokRouteImport } from './routes/sablonok'
 import { Route as SzabalyokRouteImport } from './routes/szabalyok'
 import { Route as SzotarRouteImport } from './routes/szotar'
 import { Route as UjRouteImport } from './routes/uj'
+import { Route as DokumentumokEgyebRouteImport } from './routes/dokumentumok.egyeb'
+import { Route as DokumentumokGyartmanylapokRouteImport } from './routes/dokumentumok.gyartmanylapok'
+import { Route as DokumentumokSpecifikaciokRouteImport } from './routes/dokumentumok.specifikaciok'
+import { Route as DokumentumokSzovegtervekRouteImport } from './routes/dokumentumok.szovegtervek'
 import { Route as TermekekIndexRouteImport } from './routes/termekek.index'
 import { Route as TermekekIdRouteImport } from './routes/termekek.$id'
 import { Route as ApiPublicRegulationRouteImport } from './routes/api/public/regulation'
@@ -55,6 +59,29 @@ const UjRoute = UjRouteImport.update({
   path: '/uj',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DokumentumokEgyebRoute = DokumentumokEgyebRouteImport.update({
+  id: '/dokumentumok/egyeb',
+  path: '/dokumentumok/egyeb',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DokumentumokGyartmanylapokRoute =
+  DokumentumokGyartmanylapokRouteImport.update({
+    id: '/dokumentumok/gyartmanylapok',
+    path: '/dokumentumok/gyartmanylapok',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const DokumentumokSpecifikaciokRoute =
+  DokumentumokSpecifikaciokRouteImport.update({
+    id: '/dokumentumok/specifikaciok',
+    path: '/dokumentumok/specifikaciok',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const DokumentumokSzovegtervekRoute =
+  DokumentumokSzovegtervekRouteImport.update({
+    id: '/dokumentumok/szovegtervek',
+    path: '/dokumentumok/szovegtervek',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const TermekekIndexRoute = TermekekIndexRouteImport.update({
   id: '/termekek/',
   path: '/termekek/',
@@ -79,6 +106,10 @@ export interface FileRoutesByFullPath {
   '/szabalyok': typeof SzabalyokRoute
   '/szotar': typeof SzotarRoute
   '/uj': typeof UjRoute
+  '/dokumentumok/egyeb': typeof DokumentumokEgyebRoute
+  '/dokumentumok/gyartmanylapok': typeof DokumentumokGyartmanylapokRoute
+  '/dokumentumok/specifikaciok': typeof DokumentumokSpecifikaciokRoute
+  '/dokumentumok/szovegtervek': typeof DokumentumokSzovegtervekRoute
   '/termekek/$id': typeof TermekekIdRoute
   '/termekek/': typeof TermekekIndexRoute
   '/api/public/regulation': typeof ApiPublicRegulationRoute
@@ -91,6 +122,10 @@ export interface FileRoutesByTo {
   '/szabalyok': typeof SzabalyokRoute
   '/szotar': typeof SzotarRoute
   '/uj': typeof UjRoute
+  '/dokumentumok/egyeb': typeof DokumentumokEgyebRoute
+  '/dokumentumok/gyartmanylapok': typeof DokumentumokGyartmanylapokRoute
+  '/dokumentumok/specifikaciok': typeof DokumentumokSpecifikaciokRoute
+  '/dokumentumok/szovegtervek': typeof DokumentumokSzovegtervekRoute
   '/termekek/$id': typeof TermekekIdRoute
   '/termekek': typeof TermekekIndexRoute
   '/api/public/regulation': typeof ApiPublicRegulationRoute
@@ -104,6 +139,10 @@ export interface FileRoutesById {
   '/szabalyok': typeof SzabalyokRoute
   '/szotar': typeof SzotarRoute
   '/uj': typeof UjRoute
+  '/dokumentumok/egyeb': typeof DokumentumokEgyebRoute
+  '/dokumentumok/gyartmanylapok': typeof DokumentumokGyartmanylapokRoute
+  '/dokumentumok/specifikaciok': typeof DokumentumokSpecifikaciokRoute
+  '/dokumentumok/szovegtervek': typeof DokumentumokSzovegtervekRoute
   '/termekek/$id': typeof TermekekIdRoute
   '/termekek/': typeof TermekekIndexRoute
   '/api/public/regulation': typeof ApiPublicRegulationRoute
@@ -118,6 +157,10 @@ export interface FileRouteTypes {
     | '/szabalyok'
     | '/szotar'
     | '/uj'
+    | '/dokumentumok/egyeb'
+    | '/dokumentumok/gyartmanylapok'
+    | '/dokumentumok/specifikaciok'
+    | '/dokumentumok/szovegtervek'
     | '/termekek/$id'
     | '/termekek/'
     | '/api/public/regulation'
@@ -130,6 +173,10 @@ export interface FileRouteTypes {
     | '/szabalyok'
     | '/szotar'
     | '/uj'
+    | '/dokumentumok/egyeb'
+    | '/dokumentumok/gyartmanylapok'
+    | '/dokumentumok/specifikaciok'
+    | '/dokumentumok/szovegtervek'
     | '/termekek/$id'
     | '/termekek'
     | '/api/public/regulation'
@@ -142,6 +189,10 @@ export interface FileRouteTypes {
     | '/szabalyok'
     | '/szotar'
     | '/uj'
+    | '/dokumentumok/egyeb'
+    | '/dokumentumok/gyartmanylapok'
+    | '/dokumentumok/specifikaciok'
+    | '/dokumentumok/szovegtervek'
     | '/termekek/$id'
     | '/termekek/'
     | '/api/public/regulation'
@@ -155,6 +206,10 @@ export interface RootRouteChildren {
   SzabalyokRoute: typeof SzabalyokRoute
   SzotarRoute: typeof SzotarRoute
   UjRoute: typeof UjRoute
+  DokumentumokEgyebRoute: typeof DokumentumokEgyebRoute
+  DokumentumokGyartmanylapokRoute: typeof DokumentumokGyartmanylapokRoute
+  DokumentumokSpecifikaciokRoute: typeof DokumentumokSpecifikaciokRoute
+  DokumentumokSzovegtervekRoute: typeof DokumentumokSzovegtervekRoute
   TermekekIdRoute: typeof TermekekIdRoute
   TermekekIndexRoute: typeof TermekekIndexRoute
   ApiPublicRegulationRoute: typeof ApiPublicRegulationRoute
@@ -211,6 +266,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UjRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dokumentumok/egyeb': {
+      id: '/dokumentumok/egyeb'
+      path: '/dokumentumok/egyeb'
+      fullPath: '/dokumentumok/egyeb'
+      preLoaderRoute: typeof DokumentumokEgyebRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dokumentumok/gyartmanylapok': {
+      id: '/dokumentumok/gyartmanylapok'
+      path: '/dokumentumok/gyartmanylapok'
+      fullPath: '/dokumentumok/gyartmanylapok'
+      preLoaderRoute: typeof DokumentumokGyartmanylapokRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dokumentumok/specifikaciok': {
+      id: '/dokumentumok/specifikaciok'
+      path: '/dokumentumok/specifikaciok'
+      fullPath: '/dokumentumok/specifikaciok'
+      preLoaderRoute: typeof DokumentumokSpecifikaciokRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dokumentumok/szovegtervek': {
+      id: '/dokumentumok/szovegtervek'
+      path: '/dokumentumok/szovegtervek'
+      fullPath: '/dokumentumok/szovegtervek'
+      preLoaderRoute: typeof DokumentumokSzovegtervekRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/termekek/': {
       id: '/termekek/'
       path: '/termekek'
@@ -243,6 +326,10 @@ const rootRouteChildren: RootRouteChildren = {
   SzabalyokRoute: SzabalyokRoute,
   SzotarRoute: SzotarRoute,
   UjRoute: UjRoute,
+  DokumentumokEgyebRoute: DokumentumokEgyebRoute,
+  DokumentumokGyartmanylapokRoute: DokumentumokGyartmanylapokRoute,
+  DokumentumokSpecifikaciokRoute: DokumentumokSpecifikaciokRoute,
+  DokumentumokSzovegtervekRoute: DokumentumokSzovegtervekRoute,
   TermekekIdRoute: TermekekIdRoute,
   TermekekIndexRoute: TermekekIndexRoute,
   ApiPublicRegulationRoute: ApiPublicRegulationRoute,

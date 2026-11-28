@@ -560,7 +560,7 @@ export function buildDocs(
         ? [
             {
               type: "para" as const,
-              text: `${n("energyKj").perServing?.display ?? ""} / ${n("energyKcal").perServing?.display ?? ""}`,
+              text: `${n("energyKj").perServing?.display ?? ""} / ${n("energyKcal").perServing?.display ?? ""}${riText(n("energyKj").perServing?.display)}`,
               prefix: `Egy adag: ${sv} – `,
             },
           ]
@@ -744,7 +744,7 @@ export function buildDocs(
     frontServingEnergy: kjServ
       ? `${kjServ.display}/ ${n("energyKcal").perServing?.display ?? ""}`
       : DASH,
-    riPct: kjServNum ? `${Math.round((kjServNum / 8400) * 100)}%` : DASH,
+    riPct: kjServNum ? riPercent(kjServNum) : DASH,
     energy100: `${n("energyKj").per100.display}/ ${n("energyKcal").per100.display}`,
     p100_energy: `${n("energyKj").per100.display}\n${n("energyKcal").per100.display}`,
     psv_energy: kjServ
@@ -791,4 +791,18 @@ export function crossCheck(docs: Record<Destination, DocModel>) {
       const vals = [r.sheet, r.spec, r.pack].filter((v) => v !== undefined);
       return new Set(vals).size > 1;
     });
+}
+
+/** Referencia beviteli érték %: kJ / 8400 × 100, egészre kerekítve. */
+export function riPercent(kj: number): string {
+  return `${Math.round((kj / 8400) * 100)}%`;
+}
+
+function riText(display: string | undefined): string {
+  const kj = Number(
+    String(display ?? "")
+      .replace(/[^0-9,.]/g, "")
+      .replace(",", "."),
+  );
+  return kj ? ` – ${riPercent(kj)}¹` : "";
 }

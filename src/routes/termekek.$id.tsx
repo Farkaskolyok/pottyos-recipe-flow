@@ -1,4 +1,5 @@
 import { AiReview, Completeness } from "@/components/rf/AiReview";
+import { isAdditive } from "@/lib/recipe/additives";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Download, Pencil, RotateCcw, Check as CheckIcon } from "lucide-react";
@@ -76,6 +77,10 @@ export const Route = createFileRoute("/termekek/$id")({
       },
     ],
   }),
+  validateSearch: (s: Record<string, unknown>): { lepes?: Step } =>
+    typeof s["lepes"] === "string" && (STEPS as readonly string[]).includes(s["lepes"])
+      ? { lepes: s["lepes"] as Step }
+      : {},
   component: ProductPage,
 });
 
@@ -94,8 +99,9 @@ function ProductPage() {
   const { id } = Route.useParams();
   const store = useStore();
   const p = store.getProduct(id);
+  const { lepes } = Route.useSearch();
   const [step, setStep] = useState<Step>(() =>
-    store.getProduct(id)?.files?.length ? "Források" : "Alapanyagok",
+    lepes ? lepes : store.getProduct(id)?.files?.length ? "Források" : "Alapanyagok",
   );
   const [trace, setTrace] = useState<{ key: string; v: TracedValue } | null>(null);
 
@@ -508,6 +514,10 @@ function IngredientsStep({
       ["unknown", "review", "recognized"].indexOf(b.status),
   );
   const pending = p.ingredients.filter((i) => i.status !== "recognized").length;
+  const additiveList = sorted.filter((i) =>
+    isAdditive(i, i.entryId ? byId.get(i.entryId) : undefined),
+  );
+  const baseList = sorted.filter((i) => !additiveList.includes(i));
 
   const update = (row: number, patch: Partial<ResolvedIngredient>, note: string) =>
     onSave(
@@ -535,88 +545,108 @@ function IngredientsStep({
         </div>
         <SpecSummary p={p} />
       </div>
-      <ul data-anchor="ingredients" className="divide-y rounded-xl border">
-        {sorted.map((i) => {
-          const e = i.entryId ? byId.get(i.entryId) : undefined;
-          const spec = specs.find((f) => f.linkRow === i.raw.row && f.linkState !== "rejected");
-          return (
-            <li
-              key={i.raw.row}
-              className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center"
-            >
-              <div className="min-w-0 flex-1">
-                <div className="font-semibold">{i.raw.name}</div>
-                <div className="text-xs text-muted-foreground">
-                  {i.raw.code || "nincs kód"} · {i.raw.producer || "—"} ·{" "}
-                  {huNumber(i.raw.quantity ?? 0, 2)} kg ({huNumber(i.percentage, 1)} %)
-                </div>
-                {e && (
-                  <div className="mt-1 text-sm">
-                    → <b>{e.packagingName}</b>
-                    {e.allergen && (
-                      <span className="ml-2 text-xs font-semibold uppercase text-primary">
-                        allergén: {e.allergen}
-                      </span>
-                    )}
-                  </div>
-                )}
-                <button
-                  type="button"
-                  disabled={!spec}
-                  onClick={() => spec && setSpecOpen(spec)}
-                  className={cn(
-                    "mt-1 block text-left text-xs",
-                    spec
-                      ? "text-primary underline-offset-2 hover:underline"
-                      : "text-muted-foreground",
-                  )}
-                >
-                  {spec
-                    ? `Kapcsolt specifikáció: ${spec.name} · ${spec.fields.length} mező · ${
-                        specStats(spec).review + specStats(spec).unclassified
-                          ? `! ${specStats(spec).review + specStats(spec).unclassified} ellenőrizendő`
-                          : "✓"
-                      }${spec.linkState === "suggested" ? " (bizonytalan kapcsolat)" : ""}`
-                    : "Nincs kapcsolt specifikáció"}
-                </button>
-                {i.deferred && (
-                  <div className="mt-1 text-xs font-semibold text-destructive">
-                    Későbbi ellenőrzésre félretéve
-                  </div>
-                )}
-              </div>
-              <div className="flex items-center gap-2">
-                <MatchPill status={i.status} />
-                {i.status === "review" && e && (
-                  <Button
-                    size="sm"
-                    className="rounded-full"
-                    onClick={() =>
-                      update(
-                        i.raw.row,
-                        { status: "recognized", deferred: false },
-                        `Alapanyag elfogadva: ${i.raw.name}`,
-                      )
-                    }
-                  >
-                    Elfogadás
-                  </Button>
-                )}
-                {i.status !== "recognized" && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="rounded-full"
-                    onClick={() => setActive(i)}
-                  >
-                    Megoldás
-                  </Button>
-                )}
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+      <div data-anchor="ingredients" className="space-y-5">
+        {(
+          [
+            ["Alapanyagok", baseList],
+            ["Adalékanyagok", additiveList],
+          ] as const
+        ).map(([title, list]) => (
+          <section key={title}>
+            <h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-muted-foreground">
+              {title} ({list.length})
+            </h3>
+            {list.length === 0 ? (
+              <p className="rounded-xl border px-4 py-3 text-sm text-muted-foreground">—</p>
+            ) : (
+              <ul className="divide-y rounded-xl border">
+                {list.map((i) => {
+                  const e = i.entryId ? byId.get(i.entryId) : undefined;
+                  const spec = specs.find(
+                    (f) => f.linkRow === i.raw.row && f.linkState !== "rejected",
+                  );
+                  return (
+                    <li
+                      key={i.raw.row}
+                      className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="font-semibold">{i.raw.name}</div>
+                        <div className="text-xs text-muted-foreground">
+                          {i.raw.code || "nincs kód"} · {i.raw.producer || "—"} ·{" "}
+                          {huNumber(i.raw.quantity ?? 0, 2)} kg ({huNumber(i.percentage, 1)} %)
+                        </div>
+                        {e && (
+                          <div className="mt-1 text-sm">
+                            → <b>{e.packagingName}</b>
+                            {e.allergen && (
+                              <span className="ml-2 text-xs font-semibold uppercase text-primary">
+                                allergén: {e.allergen}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                        <button
+                          type="button"
+                          disabled={!spec}
+                          onClick={() => spec && setSpecOpen(spec)}
+                          className={cn(
+                            "mt-1 block text-left text-xs",
+                            spec
+                              ? "text-primary underline-offset-2 hover:underline"
+                              : "text-muted-foreground",
+                          )}
+                        >
+                          {spec
+                            ? `Kapcsolt specifikáció: ${spec.name} · ${spec.fields.length} mező · ${
+                                specStats(spec).review + specStats(spec).unclassified
+                                  ? `! ${specStats(spec).review + specStats(spec).unclassified} ellenőrizendő`
+                                  : "✓"
+                              }${spec.linkState === "suggested" ? " (bizonytalan kapcsolat)" : ""}`
+                            : "Nincs kapcsolt specifikáció"}
+                        </button>
+                        {i.deferred && (
+                          <div className="mt-1 text-xs font-semibold text-destructive">
+                            Későbbi ellenőrzésre félretéve
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <MatchPill status={i.status} />
+                        {i.status === "review" && e && (
+                          <Button
+                            size="sm"
+                            className="rounded-full"
+                            onClick={() =>
+                              update(
+                                i.raw.row,
+                                { status: "recognized", deferred: false },
+                                `Alapanyag elfogadva: ${i.raw.name}`,
+                              )
+                            }
+                          >
+                            Elfogadás
+                          </Button>
+                        )}
+                        {i.status !== "recognized" && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="rounded-full"
+                            onClick={() => setActive(i)}
+                          >
+                            Megoldás
+                          </Button>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        ))}
+      </div>
       <SpecDrawer file={specOpen} onClose={() => setSpecOpen(null)} />
       <ResolveDialog
         ing={active}
