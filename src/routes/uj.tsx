@@ -31,6 +31,8 @@ import {
 import { fileSize } from "@/lib/recipe/format";
 
 export const Route = createFileRoute("/uj")({
+  validateSearch: (s: Record<string, unknown>): { group?: string } =>
+    typeof s["group"] === "string" ? { group: s["group"] } : {},
   head: () => ({
     meta: [
       { title: "Új termék – PÖTTYÖS RecipeFlow" },
@@ -54,6 +56,7 @@ function NewProduct() {
   const { dictionary, settings, upsertProduct, demoMode } = useStore();
   const [fromDemo, setFromDemo] = useState(false);
   const nav = useNavigate();
+  const { group } = Route.useSearch();
   const recipeInput = useRef<HTMLInputElement>(null);
   const specInput = useRef<HTMLInputElement>(null);
   const refInput = useRef<HTMLInputElement>(null);
@@ -103,6 +106,7 @@ function NewProduct() {
     if (!raw.templateId) raw.templateId = tpl || null;
     const p = newProduct(raw, dictionary, settings.userName);
     p.isDemo = demoMode && fromDemo;
+    if (group) p.productGroup = group;
     p.files = applyLinkSuggestions(
       [...specs, ...refs],
       p.ingredients.map((i) => ({ row: i.raw.row, name: i.raw.name })),

@@ -148,6 +148,8 @@ export interface Product {
   /** Authorized manual review of partly read sources (legacy .doc), keyed by file id */
   partialReviewAck?: Record<string, { by: string; at: string }>;
   history: VersionEntry[];
+  /** Termékcsoport id (see groups.ts) */
+  productGroup?: string;
   /** Multi-file product package (recipe + specifications + references). Content is never stored, only extracted data. */
   files?: import("./sources").SourceFile[];
   /** Conflict decisions keyed by conflict id */

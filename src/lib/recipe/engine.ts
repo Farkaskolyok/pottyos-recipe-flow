@@ -30,6 +30,8 @@ export interface Settings {
   aiMappings?: import("./ai").MappingStat[];
   /** Local user profiles with their own JPG signature */
   users?: import("./signatures").UserProfile[];
+  /** User-created product groups (defaults live in groups.ts) */
+  productGroups?: import("./groups").ProductGroup[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {
