@@ -40,3 +40,17 @@
 - [x] Four-eyes review (Készítő/Ellenőr/Jóváhagyó), TERVEZET vs VÉGLEGES EXPORT, audit
 - [x] Fix CI lint failure (commit 23dfe01)
 - [x] Signature JPG + action dates + today's date in final Word exports
+
+## Javaslatok 2026.11.12. (to plan with user)
+
+- [ ] Termékcsoportok a főoldalon (Szendvicskrém, Rudi → PLB/PTR, Krémtúró) + új csoport létrehozása
+- [ ] Javítandó adatra kattintva ugrás a hibához (mindenhol)
+- [ ] Adalékanyagok és alapanyagok külön csoportban
+- [ ] Szövegterv: tápértékjelölő ovál (adag + 100 g, RI% = kJ/8400 vagy kcal/2000)
+- [ ] Szövegterv: EU azonosító jel
+- [ ] Több kiszerelés: specifikáció egyben, szövegterv kiszerelésenként
+- [ ] Értesítés a jóváhagyónak (helyi, felhő nélkül — módja kérdéses)
+- [ ] Bal menü Termékek alatt: Specifikációk / Szövegtervek / Gyártmánylapok / Egyéb
+- [ ] Angol specifikációk fordítása
+- [ ] Szövegterv kerekítés: <10 → 1 tizedes, ≥10 → egész, só 2 tizedes
+- [ ] Cukormentes termékek külön tápérték-számolója (Excel minta kell)
