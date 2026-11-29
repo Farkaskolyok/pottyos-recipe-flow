@@ -10,3 +10,5 @@
 > the editor, so keep the branch in a working state.
 
 <!-- LOVABLE:END -->
+
+- Apply sample quantity marking only to explicitly demo products through `packagingWeight`; use the same result in preview and master export so real product data remains unchanged.

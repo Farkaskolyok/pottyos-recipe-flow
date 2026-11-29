@@ -49,6 +49,11 @@ function replaceRich(xml: string, token: string, segs: Segment[]) {
 }
 
 function fillXml(xml: string, fields: Record<string, string>, rich: Record<string, Segment[]>) {
+  // The demo requests only an estimated-quantity symbol, not a fictitious plant oval.
+  if (fields.healthMarkNo === "")
+    xml = xml.replace(/<mc:AlternateContent>[\s\S]*?<\/mc:AlternateContent>/g, (block) =>
+      block.includes("{{healthMarkNo}}") ? "" : block,
+    );
   for (const [k, segs] of Object.entries(rich)) xml = replaceRich(xml, k, segs);
   return xml.replace(
     /<w:t([^>]*)>([^<]*\{\{[A-Za-z0-9_]+\}\}[^<]*)<\/w:t>/g,

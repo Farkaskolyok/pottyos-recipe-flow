@@ -47,10 +47,10 @@
 - [ ] Javítandó adatra kattintva ugrás a hibához (mindenhol)
 - [x] Adalékanyagok és alapanyagok külön csoportban
 - [x] Szövegterv: tápértékjelölő ovál (adag + 100 g, RI% = kJ/8400 vagy kcal/2000)
-- [ ] Szövegterv: EU azonosító jel
+- [x] Demó szövegterv: csak ℮ jel a nettó tömeg mellett, ovális üzemazonosító nélkül
 - [ ] Több kiszerelés: specifikáció egyben, szövegterv kiszerelésenként
 - [x] Értesítés a jóváhagyónak (helyi jelzés a főoldalon; e-mail nincs)
 - [x] Bal menü Termékek alatt: Specifikációk / Szövegtervek / Gyártmánylapok / Egyéb
-- [ ] Angol specifikációk fordítása
+- [ ] Angol specifikációk fordítása — most nem kéri a felhasználó, elhalasztva
 - [x] Szövegterv kerekítés: <10 → 1 tizedes, ≥10 → egész, só 2 tizedes
 - [ ] Cukormentes termékek külön tápérték-számolója (Excel minta kell)

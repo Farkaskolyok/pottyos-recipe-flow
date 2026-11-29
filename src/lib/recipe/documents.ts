@@ -581,7 +581,12 @@ export function buildDocs(
         text: or(val("pack", "legalName") || val("pack", "description")),
         field: "legalName",
       },
-      { type: "para", text: or(weight), field: "productWeight", prefix: "Nettó tömeg: " },
+      {
+        type: "para",
+        text: packagingWeight(weight, p.isDemo),
+        field: "productWeight",
+        prefix: "Nettó tömeg: ",
+      },
       { type: "note", text: "*Tömeg min. 2 mm betűméret, egy látómezőben a megnevezéssel." },
       {
         type: "rich",
@@ -751,7 +756,7 @@ export function buildDocs(
       ? `${kjServ.display}/ ${n("energyKcal").perServing?.display ?? ""}`
       : "1 darabra számított tápérték nem számítható – nettó tömeg hiányzik",
     legalName: or(val("pack", "legalName") || val("pack", "description")),
-    productWeight: or(weight),
+    productWeight: packagingWeight(weight, p.isDemo),
     mayContain: mayC,
     claims: val("pack", "claims"),
     servingsPerPack: or(val("pack", "servingsPerPack")),
@@ -761,7 +766,7 @@ export function buildDocs(
         ".",
       ),
     manufacturer: or(val("pack", "manufacturer")),
-    healthMarkNo: val("pack", "healthMark").match(/\d+/)?.[0] ?? DASH,
+    healthMarkNo: p.isDemo ? "" : (val("pack", "healthMark").match(/\d+/)?.[0] ?? DASH),
     plantAddress: or(val("pack", "plantAddress")),
     infoLine: or(val("pack", "infoLine")),
     website: val("pack", "website"),
@@ -796,6 +801,12 @@ export function crossCheck(docs: Record<Destination, DocModel>) {
 /** Referencia beviteli érték %: kJ / 8400 × 100, egészre kerekítve. */
 export function riPercent(kj: number): string {
   return `${Math.round((kj / 8400) * 100)}%`;
+}
+
+/** Demo-only sample marking; never imply eligibility for a real product. */
+export function packagingWeight(weight: string, isDemo: boolean): string {
+  if (!isDemo) return weight || DASH;
+  return `${weight.trim() ? `${weight.trim()} ` : ""}℮`;
 }
 
 function riText(display: string | undefined): string {
