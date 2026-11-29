@@ -160,4 +160,10 @@ export interface Product {
   audit?: { at: string; by: string; text: string }[];
   /** AI-derived values (fallback layer), kept separately from source/manual values */
   aiValues?: Record<string, import("./ai").AiValue>;
+  /** Kiszerelések (pack sizes). Empty/undefined = single pack from the master weight. */
+  packSizes?: import("./packs").PackSize[];
+  /** Cukormentes termék flag. Nutrition is NOT recalculated (no approved business rule yet). */
+  sugarFree?: boolean;
+  /** Recorded version snapshots for "Változások az előző verzióhoz képest" */
+  snapshots?: import("./versions").VersionSnapshot[];
 }

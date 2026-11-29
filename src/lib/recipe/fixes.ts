@@ -23,6 +23,9 @@ export interface FixTarget {
 export function fixTarget(c: Check): FixTarget {
   if (c.id === "doc-diff")
     return { step: "Dokumentumok", anchor: "doc-diffs", label: "ELTÉRÉSEK MEGNYITÁSA" };
+  if (c.id === "pack-weight")
+    return { step: "Adatok", anchor: "packs", label: "KISZERELÉS JAVÍTÁSA" };
+  if (c.id === "src-specs") return { step: "Források", anchor: "Dokumentumok", label: "JAVÍTÁS" };
   if (c.id === "ai-review")
     return { step: "Források", anchor: "AI adatellenőrzés", label: "ELLENŐRZÉS" };
   switch (c.action) {
@@ -54,7 +57,9 @@ export function fixTarget(c: Check): FixTarget {
     };
   if (c.id === "qty" || c.id === "energy" || c.id === "recipe")
     return { step: "Alapanyagok", anchor: "ingredients", label: "JAVÍTÁS" };
-  return { step: "Ellenőrzés", label: "JAVÍTÁS" };
+  if (c.field)
+    return { step: "Adatok", anchor: `field:${c.field}`, field: c.field, label: "JAVÍTÁS" };
+  return { step: "Alapanyagok", anchor: "ingredients", label: "JAVÍTÁS" };
 }
 
 export function openIssues(checks: Check[]) {

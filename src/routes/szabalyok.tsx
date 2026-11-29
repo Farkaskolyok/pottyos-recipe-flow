@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
+import { withAdminAudit } from "@/lib/recipe/adminAudit";
+import { AdminAuditList } from "@/components/rf/AdminAuditList";
 import { useStore } from "@/lib/store";
 import { VISIBILITY_LABELS, type Destination } from "@/lib/recipe/engine";
 import { DesktopHint, PageHeader, Panel } from "@/components/rf/ui";
@@ -28,7 +30,7 @@ const DEST: [Destination, string][] = [
 ];
 
 function Rules() {
-  const { rules, setRules, settings, setSettings } = useStore();
+  const { rules, setRules, settings, setSettings, admin } = useStore();
   const cats = [...new Set(rules.map((r) => r.category))];
   return (
     <div>
@@ -59,9 +61,16 @@ function Rules() {
                     <Switch
                       checked={r.active}
                       aria-label={`${r.name} bekapcsolva`}
-                      onCheckedChange={(v) =>
-                        setRules(rules.map((x) => (x.id === r.id ? { ...x, active: v } : x)))
-                      }
+                      disabled={!admin}
+                      onCheckedChange={(v) => {
+                        setRules(rules.map((x) => (x.id === r.id ? { ...x, active: v } : x)));
+                        setSettings(
+                          withAdminAudit(
+                            settings,
+                            `Szabály ${v ? "bekapcsolva" : "kikapcsolva"}: ${r.name}`,
+                          ),
+                        );
+                      }}
                     />
                   </li>
                 ))}
@@ -94,10 +103,14 @@ function Rules() {
                         <td key={d} className="px-2 text-center">
                           <Checkbox
                             checked={on}
+                            disabled={!admin}
                             onCheckedChange={(v) => {
                               const cur = settings.visibility[k] ?? [];
                               setSettings({
-                                ...settings,
+                                ...withAdminAudit(
+                                  settings,
+                                  `Szabály – mező megjelenése: ${l} / ${d} ${v ? "be" : "ki"}`,
+                                ),
                                 visibility: {
                                   ...settings.visibility,
                                   [k]: v ? [...cur, d] : cur.filter((x) => x !== d),
@@ -114,6 +127,7 @@ function Rules() {
             </table>
           </div>
         </Panel>
+        <AdminAuditList filter="Szabály" />
       </div>
     </div>
   );

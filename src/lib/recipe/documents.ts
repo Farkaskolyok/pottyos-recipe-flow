@@ -2,6 +2,7 @@ import type { Product, DictionaryEntry } from "./types";
 import type { Dataset, Segment, Settings, Destination } from "./engine";
 import { huDate, huNumber } from "./format";
 import { regVerified } from "./sources";
+import { packFileName, packList, packText, type PackSize } from "./packs";
 
 /*
  * Three separate MASTER TEMPLATES. Their structure (section order, numbering, tables,
@@ -163,6 +164,14 @@ export function buildDocs(
   const or = (x: string) => x || DASH;
   const name = b.productName.display || DASH;
   const weight = b.productWeight.display;
+  /** Document-specific explicit overrides (doc.<d>.<field>) win over the master value. */
+  const nameOf = (d: Destination) => p.overrides[`doc.${d}.productName`]?.value || name;
+  const weightOf = (d: Destination) => p.overrides[`doc.${d}.productWeight`]?.value ?? weight;
+  /** Késztermék specifikáció: ONE document with ALL pack sizes. */
+  const packs = packList(p);
+  const specWeight = packs.length
+    ? packs.map(packText).filter(Boolean).join(" / ")
+    : weightOf("spec");
   const servingG =
     Number(
       String(b.servingSize.display)
@@ -248,7 +257,10 @@ export function buildDocs(
     fields: {},
     rich: {},
     blocks: [
-      { type: "title", lines: ["GYÁRTMÁNYLAP", name.toUpperCase(), val("sheet", "description")] },
+      {
+        type: "title",
+        lines: ["GYÁRTMÁNYLAP", nameOf("sheet").toUpperCase(), val("sheet", "description")],
+      },
       {
         type: "sig",
         cols: [
@@ -338,7 +350,7 @@ export function buildDocs(
             "packagingForm",
           ],
           ["A csomagolóanyag típusa", or(val("sheet", "packagingMaterial")), "packagingMaterial"],
-          ["Tömeg", or(weight), "productWeight"],
+          ["Tömeg", or(weightOf("sheet")), "productWeight"],
           ["Tömeg tűrés", or(val("sheet", "weightTolerance")), "weightTolerance"],
         ],
       },
@@ -408,7 +420,7 @@ export function buildDocs(
       {
         type: "kv",
         rows: [
-          ["1.1. Termék név / Name of product", name, "productName"],
+          ["1.1. Termék név / Name of product", nameOf("spec"), "productName"],
           [
             "1.2. Azonosítószám (SAP) / Number of identity (SAP)",
             or(val("spec", "sapCode")),
@@ -454,7 +466,7 @@ export function buildDocs(
             or(val("spec", "packagingMaterial") || val("spec", "packaging")),
             "packagingMaterial",
           ],
-          ["Nettó tömeg / Net weight", or(weight), "productWeight"],
+          ["Nettó tömeg / Net weight", or(specWeight), "productWeight"],
           [
             "1.6.2. Gyűjtő (másodlagos) csomagolás / Secondary packaging",
             or(val("spec", "secondaryPackaging")),
@@ -554,7 +566,7 @@ export function buildDocs(
         text: "Minimális betűméret (x) = 1,2 mm, kivéve nettó tömeg / Minimal letter size (x) = 1,2 mm, except net weight",
       },
       { type: "side", text: "Front oldal / Front side" },
-      { type: "heading", text: val("pack", "marketingName") || name },
+      { type: "heading", text: val("pack", "marketingName") || nameOf("pack") },
       { type: "para", text: val("pack", "variant"), field: "variant" },
       ...(sv
         ? [
@@ -575,7 +587,7 @@ export function buildDocs(
         text: "¹Referencia beviteli érték egy átlagos felnőtt számára (8400 kJ / 2000 kcal).",
       },
       { type: "side", text: "Hátoldal / Back side" },
-      { type: "heading", text: val("pack", "marketingName") || name },
+      { type: "heading", text: val("pack", "marketingName") || nameOf("pack") },
       {
         type: "para",
         text: or(val("pack", "legalName") || val("pack", "description")),
@@ -583,7 +595,7 @@ export function buildDocs(
       },
       {
         type: "para",
-        text: packagingWeight(weight, p.isDemo),
+        text: packagingWeight(weightOf("pack"), p.isDemo),
         field: "productWeight",
         prefix: "Nettó tömeg: ",
       },
@@ -650,7 +662,7 @@ export function buildDocs(
     or(`${b.storageMode.display}${val(d, "storage") ? ", " + val(d, "storage") : ""}`);
   const today = huDate(p.updatedAt);
   const common = (d: Destination) => ({
-    productName: name,
+    productName: nameOf(d),
     manufacturerName: or(val(d, "manufacturer").split("\n")[0]),
     effectiveDate: or(val(d, "effectiveDate")),
     docVersion: p.docVersion,
@@ -661,7 +673,7 @@ export function buildDocs(
     ...nut,
     ...al,
     ...rev,
-    productNameUpper: name.toUpperCase(),
+    productNameUpper: nameOf("sheet").toUpperCase(),
     description: or(val("sheet", "description")),
     preparedBy: or(val("sheet", "preparedBy") || p.createdBy),
     responsible: or(val("sheet", "responsible")),
@@ -680,7 +692,7 @@ export function buildDocs(
     packagingMethod: or(val("sheet", "packagingMethod")),
     packagingClosure: or(val("sheet", "packagingClosure")),
     packagingMaterial: or(val("sheet", "packagingMaterial")),
-    productWeight: or(weight),
+    productWeight: or(weightOf("sheet")),
     weightTolerance: val("sheet", "weightTolerance"),
     regs: or(regs.join("\n")),
     micro: or(val("sheet", "micro")),
@@ -719,7 +731,7 @@ export function buildDocs(
     shelfLife: or(val("spec", "shelfLife")),
     distributionConditions: or(val("spec", "distributionConditions")),
     ingredientText: or(ingText),
-    weightValue: or(weight.replace(/\s*g$/i, "")),
+    weightValue: or(specWeight.replace(/\s*g$/i, "")),
     weightTolerance: or(val("spec", "weightTolerance")),
     fatValue: n("fat").per100.display.replace(/\s*g$/i, ""),
     acceptanceRange: or(b.acceptanceRange.display),
@@ -743,7 +755,7 @@ export function buildDocs(
   pack.fields = {
     ...common("pack"),
     ...ps,
-    marketingName: val("pack", "marketingName") || name,
+    marketingName: val("pack", "marketingName") || nameOf("pack"),
     variant: val("pack", "variant"),
     servingSize: or(sv),
     frontServingEnergy: kjServ
@@ -756,7 +768,7 @@ export function buildDocs(
       ? `${kjServ.display}/ ${n("energyKcal").perServing?.display ?? ""}`
       : "1 darabra számított tápérték nem számítható – nettó tömeg hiányzik",
     legalName: or(val("pack", "legalName") || val("pack", "description")),
-    productWeight: packagingWeight(weight, p.isDemo),
+    productWeight: packagingWeight(weightOf("pack"), p.isDemo),
     mayContain: mayC,
     claims: val("pack", "claims"),
     servingsPerPack: or(val("pack", "servingsPerPack")),
@@ -816,4 +828,36 @@ function riText(display: string | undefined): string {
       .replace(",", "."),
   );
   return kj ? ` – ${riPercent(kj)}¹` : "";
+}
+
+/**
+ * Szövegterv per pack size: one separate document per kiszerelés.
+ * Only the net weight, barcode and file name differ; per-piece nutrition stays from the master data.
+ */
+export function packDocs(
+  pack: DocModel,
+  p: Product,
+  productName: string,
+): { k: PackSize; doc: DocModel }[] {
+  return packList(p).map((k) => {
+    const w = packText(k);
+    const weightTxt = packagingWeight(w, p.isDemo);
+    return {
+      k,
+      doc: {
+        ...pack,
+        fileName: packFileName(productName, k),
+        title: `${pack.title} – ${w}`,
+        used: { ...pack.used, Tömeg: w },
+        blocks: pack.blocks.map((bl) =>
+          bl.type === "para" && bl.field === "productWeight" ? { ...bl, text: weightTxt } : bl,
+        ),
+        fields: {
+          ...pack.fields,
+          productWeight: weightTxt,
+          ...(k.barcode ? { barcode: k.barcode } : {}),
+        },
+      },
+    };
+  });
 }

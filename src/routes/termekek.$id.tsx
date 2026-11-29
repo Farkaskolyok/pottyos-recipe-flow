@@ -26,7 +26,11 @@ import {
 } from "@/components/ui/select";
 import { useStore } from "@/lib/store";
 import { autoIngredientText, buildDataset } from "@/lib/recipe/engine";
-import { buildDocs, crossCheck, DOC_TITLES } from "@/lib/recipe/documents";
+import { buildDocs, crossCheck, DOC_TITLES, packDocs, type DocModel } from "@/lib/recipe/documents";
+import { DocOverrides, PackSizes, SugarFree, VersionChanges } from "@/components/rf/ProductExtras";
+import { intendedDiffLabels } from "@/lib/recipe/docOverrides";
+import { packsMissingWeight } from "@/lib/recipe/packs";
+import { compareValues, lastSnapshot, makeSnapshot, snapshotValues } from "@/lib/recipe/versions";
 import { exportAll, exportDocx } from "@/lib/recipe/docx";
 import { signatureSlots, SLOT_ROLE, type SlotKey } from "@/lib/recipe/signatures";
 import {
@@ -109,10 +113,13 @@ function ProductPage() {
     () => (p ? buildDataset(p, store.dictionary, store.settings) : null),
     [p, store.dictionary, store.settings],
   );
-  const docs = useMemo(
-    () => (p && ds ? buildDocs(p, ds, store.dictionary, store.settings) : null),
-    [p, ds, store.dictionary, store.settings],
-  );
+  const docs = useMemo(() => {
+    if (!p || !ds) return null;
+    const d: Docs = buildDocs(p, ds, store.dictionary, store.settings);
+    const per = packDocs(d.pack, p, String(ds.basics.productName.display || p.raw.fileName));
+    if (per.length) d.packs = per.map((x) => x.doc);
+    return d;
+  }, [p, ds, store.dictionary, store.settings]);
   const [focus, setFocus] = useState<{ anchor?: string; field?: string; n: number } | null>(null);
   const [focusField, setFocusField] = useState<string | null>(null);
   const fixing = useRef<string | null>(null);
@@ -146,17 +153,29 @@ function ProductPage() {
     );
 
   const save = (next: Product) => store.upsertProduct(next);
-  const diffs = crossCheck(docs);
-  const checks: Check[] = diffs.length
+  const intended = intendedDiffLabels(p);
+  const diffs = crossCheck(docs).filter((d) => !intended.has(d.field));
+  const missingPack = packsMissingWeight(p);
+  const baseChecks: Check[] = missingPack.length
     ? [
         ...ds.checks,
+        {
+          id: "pack-weight",
+          level: "error",
+          text: `Kiszerelés nettó tömege hiányzik: ${missingPack.map((k) => k.label).join(", ")}`,
+        },
+      ]
+    : ds.checks;
+  const checks: Check[] = diffs.length
+    ? [
+        ...baseChecks,
         {
           id: "doc-diff",
           level: "warn",
           text: `Dokumentumok között eltérés van (${diffs.length} mező)`,
         },
       ]
-    : ds.checks;
+    : baseChecks;
   const counters = stepCounters(checks);
   const goFix = (c: Check) => {
     const t = fixTarget(c);
@@ -389,6 +408,12 @@ function ProductPage() {
             onNext={() => setStep("Ellenőrzés")}
           />
         )}
+        {step === "Adatok" && (
+          <div className="mt-6 grid gap-6 lg:grid-cols-2">
+            <PackSizes p={p} onChange={(next, note) => touch(next, note)} />
+            <SugarFree p={p} onChange={(next, note) => touch(next, note)} />
+          </div>
+        )}
         {step === "Ellenőrzés" && (
           <ValidationStep
             checks={checks}
@@ -425,7 +450,15 @@ function ProductPage() {
                 })
               }
             />
-            <DocsStep docs={docs} onApprove={() => setStep("Jóváhagyás")} />
+            <DocsStep docs={docs} diffs={diffs} onApprove={() => setStep("Jóváhagyás")} />
+            <div className="mt-5">
+              <DocOverrides
+                p={p}
+                user={store.settings.userName}
+                master={(f) => String(ds.basics[f]?.display ?? "")}
+                onChange={(next, note) => touch(next, note)}
+              />
+            </div>
           </>
         )}
         {step === "Jóváhagyás" && (
@@ -457,7 +490,11 @@ function ProductPage() {
               save({ ...p, audit: a });
             }}
             onApprove={() => {
-              save(bump(approveProduct(p, store.settings.userName), "Jóváhagyva"));
+              const ap = bump(approveProduct(p, store.settings.userName), "Jóváhagyva");
+              save({
+                ...ap,
+                snapshots: [...(ap.snapshots ?? []), makeSnapshot(ap, ds, store.settings.userName)],
+              });
             }}
           />
         )}
@@ -473,6 +510,33 @@ function ProductPage() {
             setStep(STEPS[STEPS.indexOf(step) + 1]);
           }}
         />
+
+        {(() => {
+          const base = lastSnapshot(p);
+          const changes = base
+            ? compareValues(base.values, snapshotValues(p, ds), (_g, field) => {
+                const k = Object.keys(p.overrides).find(
+                  (key) => getValue(key)?.label === field || key === `doc.${field}`,
+                );
+                const o = k ? p.overrides[k] : undefined;
+                return o ? { at: o.at, by: o.by } : {};
+              })
+            : [];
+          return (
+            <VersionChanges
+              changes={changes}
+              base={base}
+              onRecord={() => {
+                save({
+                  ...p,
+                  snapshots: [...(p.snapshots ?? []), makeSnapshot(p, ds, store.settings.userName)],
+                  audit: addAudit(p, store.settings.userName, `Verzió rögzítve: ${p.docVersion}`),
+                });
+                toast.success("Verzió rögzítve");
+              }}
+            />
+          );
+        })()}
 
         <Panel className="mt-8">
           <h2 className="mb-3 font-bold">Verziótörténet</h2>
@@ -1047,17 +1111,39 @@ function TraceDrawer({
 
 /* ---------------- Step 4/5 ---------------- */
 
-type Docs = ReturnType<typeof buildDocs>;
+type Docs = ReturnType<typeof buildDocs> & { packs?: DocModel[] };
+const packOrPacks = (d: Docs) => (d.packs?.length ? d.packs : [d.pack]);
 
-function DocsStep({ docs, onApprove }: { docs: Docs; onApprove: () => void }) {
-  const [tab, setTab] = useState<keyof Docs>("sheet");
-  const diffs = crossCheck(docs);
+function DocsStep({
+  docs,
+  diffs,
+  onApprove,
+}: {
+  docs: Docs;
+  diffs: ReturnType<typeof crossCheck>;
+  onApprove: () => void;
+}) {
+  const [tab, setTab] = useState<"sheet" | "spec" | "pack">("sheet");
   return (
     <div className="space-y-5">
       <Panel>
         <h2 className="mb-4 text-lg font-bold">Dokumentumok</h2>
         <ul className="divide-y">
-          {(Object.keys(DOC_TITLES) as (keyof Docs)[]).map((k) => (
+          {docs.packs?.map((d) => (
+            <li key={d.fileName} className="flex flex-wrap items-center gap-3 py-3">
+              <span className="flex-1 font-semibold">{d.title}</span>
+              <span className="text-xs text-muted-foreground">{d.fileName}</span>
+              <Button
+                size="sm"
+                variant="outline"
+                className="rounded-full"
+                onClick={() => exportDocx(d)}
+              >
+                <Download className="size-4" /> Tervezet letöltése
+              </Button>
+            </li>
+          ))}
+          {(["sheet", "spec", "pack"] as const).map((k) => (
             <li key={k} className="flex flex-wrap items-center gap-3 py-3">
               <button
                 onClick={() => setTab(k)}
@@ -1081,7 +1167,7 @@ function DocsStep({ docs, onApprove }: { docs: Docs; onApprove: () => void }) {
           <Button
             variant="outline"
             className="rounded-full"
-            onClick={() => exportAll([docs.sheet, docs.spec, docs.pack])}
+            onClick={() => exportAll([docs.sheet, docs.spec, ...packOrPacks(docs)])}
           >
             <Download className="size-4" /> Mindhárom tervezet
           </Button>
@@ -1123,7 +1209,7 @@ function DocsStep({ docs, onApprove }: { docs: Docs; onApprove: () => void }) {
         )}
       </Panel>
       <div className="inline-flex rounded-full bg-muted p-1">
-        {(Object.keys(DOC_TITLES) as (keyof Docs)[]).map((k) => (
+        {(["sheet", "spec", "pack"] as const).map((k) => (
           <button
             key={k}
             onClick={() => setTab(k)}
@@ -1208,7 +1294,7 @@ function ExportButtons({
   onFinal?: () => void;
   sign?: import("@/lib/recipe/docx").ExportSign;
 }) {
-  const one = (d: Docs[keyof Docs]) => {
+  const one = (d: DocModel) => {
     exportDocx(d, final, sign);
     if (final) onFinal?.();
   };
@@ -1223,13 +1309,17 @@ function ExportButtons({
       <Button variant="outline" className="h-12 rounded-full" onClick={() => one(docs.spec)}>
         <Download className="size-4" /> Késztermék specifikáció letöltése
       </Button>
-      <Button variant="outline" className="h-12 rounded-full" onClick={() => one(docs.pack)}>
+      <Button
+        variant="outline"
+        className="h-12 rounded-full"
+        onClick={() => packOrPacks(docs).forEach((d) => one(d))}
+      >
         <Download className="size-4" /> Szövegterv letöltése
       </Button>
       <Button
         className="h-12 rounded-full"
         onClick={() => {
-          exportAll([docs.sheet, docs.spec, docs.pack], final, sign);
+          exportAll([docs.sheet, docs.spec, ...packOrPacks(docs)], final, sign);
           if (final) onFinal?.();
         }}
       >

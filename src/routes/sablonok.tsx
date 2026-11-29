@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { withAdminAudit } from "@/lib/recipe/adminAudit";
+import { AdminAuditList } from "@/components/rf/AdminAuditList";
 import { useStore } from "@/lib/store";
 import { IMPORT_TEMPLATES } from "@/lib/recipe/parse";
 import { DOC_TITLES, FIELD_CLASS_LABELS, TEMPLATE_MAPS } from "@/lib/recipe/documents";
@@ -39,7 +41,7 @@ const LABELS: Record<string, string> = {
 };
 
 function Templates() {
-  const { settings, setSettings } = useStore();
+  const { settings, setSettings, admin } = useStore();
   const opts: [AllergenFormat, string, string][] = [
     ["bold-uppercase", "Félkövér + nagybetű", "SOVÁNY TÚRÓ"],
     ["bold", "Félkövér", "sovány túró"],
@@ -88,7 +90,13 @@ function Templates() {
             {opts.map(([k, l, ex]) => (
               <button
                 key={k}
-                onClick={() => setSettings({ ...settings, allergenFormat: k })}
+                disabled={!admin}
+                onClick={() =>
+                  setSettings({
+                    ...withAdminAudit(settings, `Sablonbeállítás – allergén kiemelés: ${l}`),
+                    allergenFormat: k,
+                  })
+                }
                 className={cn(
                   "rounded-xl border p-3 text-left",
                   settings.allergenFormat === k && "border-primary bg-accent",
@@ -122,6 +130,7 @@ function Templates() {
           ))}
         </Panel>
       </div>
+      <AdminAuditList filter="Sablonbeállítás" />
     </div>
   );
 }

@@ -10,12 +10,12 @@
 - [x] Multi-file product package (recipe + specs + references), local PDF/DOCX/XLS extraction, linking, conflicts, unknown data, quality params, regulatory review
 - [x] Legacy .doc: local converter hook (127.0.0.1) + offline converter service; fallback marked "! Régi Word formátum – ellenőrzés szükséges"
 - [x] Three master templates (GYL, Késztermék spec, Szövegterv) from reference Word structure, template map, cross-document check
-- [ ] UI to create document-specific overrides (+ approval)
+- [x] UI to create document-specific overrides (+ approval)
 - [x] Template-based Word export: GYL_MASTER, SPEC_MASTER, LEGAL_TEXT_MASTER built from the original files, filled with current data
 - [ ] Historical field-mapping suggestions (admin accept/modify/reject)
-- [ ] Version comparison (changed values only)
+- [x] Version comparison (changed values only)
 - [ ] Historical example library + Szabályjavaslat
-- [ ] Editable dictionary/rules/template forms, product-specific exceptions
+- [x] Editable dictionary/rules/template forms, product-specific exceptions
 - [x] IndexedDB storage (products, decisions, audit, original files) + Beállítások ADATTÁROLÁS status
 - [x] Every issue has a fix button; smart navigation (scroll, highlight, open field); step counters; VISSZA/TOVÁBB with blocking list
 - [x] Vitest + Testing Library (npm run test / test:run), unit + UI tests
@@ -44,13 +44,14 @@
 ## Javaslatok 2026.11.12. (to plan with user)
 
 - [x] Termékcsoportok a főoldalon (Szendvicskrém, Rudi → PLB/PTR, Krémtúró) + új csoport létrehozása
-- [ ] Javítandó adatra kattintva ugrás a hibához (mindenhol)
+- [x] Javítandó adatra kattintva ugrás a hibához (mindenhol)
 - [x] Adalékanyagok és alapanyagok külön csoportban
 - [x] Szövegterv: tápértékjelölő ovál (adag + 100 g, RI% = kJ/8400 vagy kcal/2000)
 - [x] Demó szövegterv: csak ℮ jel a nettó tömeg mellett, ovális üzemazonosító nélkül
-- [ ] Több kiszerelés: specifikáció egyben, szövegterv kiszerelésenként
+- [x] Több kiszerelés: specifikáció egyben, szövegterv kiszerelésenként
 - [x] Értesítés a jóváhagyónak (helyi jelzés a főoldalon; e-mail nincs)
 - [x] Bal menü Termékek alatt: Specifikációk / Szövegtervek / Gyártmánylapok / Egyéb
 - [ ] Angol specifikációk fordítása — most nem kéri a felhasználó, elhalasztva
 - [x] Szövegterv kerekítés: <10 → 1 tizedes, ≥10 → egész, só 2 tizedes
-- [ ] Cukormentes termékek külön tápérték-számolója (Excel minta kell)
+- [x] Cukormentes termék jelölés + figyelmeztetés
+- [ ] Cukormentes tápérték-számítás — REQUIRES APPROVED SUGAR-FREE EXCEL BUSINESS RULE (Excel minta kell)

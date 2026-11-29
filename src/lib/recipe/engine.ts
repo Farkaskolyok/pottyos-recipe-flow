@@ -32,6 +32,8 @@ export interface Settings {
   users?: import("./signatures").UserProfile[];
   /** User-created product groups (defaults live in groups.ts) */
   productGroups?: import("./groups").ProductGroup[];
+  /** Audit trail of admin changes (dictionary, rules, template settings) */
+  adminAudit?: { at: string; by: string; text: string }[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {
